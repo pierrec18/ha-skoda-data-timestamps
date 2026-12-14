@@ -17,7 +17,7 @@ from .const import DOMAIN
 
 # Each API resource has its own capture time. Never collapse them into a
 # misleading "all data updated" maximum timestamp.
-RESOURCES = ("charging", "odometer", "status", "parking_position", "air_conditioning")
+RESOURCES = ("charging", "odometer", "status", "air_conditioning")
 
 
 def captured_at(vehicle: Any, resource: str) -> datetime | None:

@@ -189,3 +189,20 @@ async def test_missing_source_retries(hass):
     entry.add_to_hass(hass)
     assert not await hass.config_entries.async_setup(entry.entry_id)
     assert entry.state is ConfigEntryState.SETUP_RETRY
+
+
+async def test_secret_free_diagnostics(hass):
+    from custom_components.skoda_data_timestamps.diagnostics import (
+        async_get_config_entry_diagnostics,
+    )
+
+    source, _, _ = await make_source(hass)
+    entry = await make_companion(hass, source)
+    result = await async_get_config_entry_diagnostics(hass, entry)
+    assert set(result) == {
+        "source_state",
+        "source_last_update_success",
+        "raw_car_captured_timestamps",
+    }
+    assert result["raw_car_captured_timestamps"]["charging"] == STAMP
+    assert result["source_last_update_success"] is True

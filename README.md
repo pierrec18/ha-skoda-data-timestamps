@@ -1,6 +1,6 @@
 # Škoda Data Timestamps
 
-Read-only Home Assistant companion to the **official Škoda integration**. Exposes the actual `carCapturedTimestamp` for battery/charging, odometer, vehicle status, parking position and climate, where supplied by the API.
+Read-only Home Assistant companion to the **official Škoda integration**. Exposes the actual `carCapturedTimestamp` for battery/charging, odometer, vehicle status and climate, where supplied by the API.
 
 ## Install
 
@@ -11,7 +11,7 @@ Read-only Home Assistant companion to the **official Škoda integration**. Expos
 
 ## What the times mean
 
-These are **vehicle capture times**, not the time Home Assistant last polled the cloud or the last time the battery percentage changed. Each resource has an independent timestamp; no combined “everything fresh” timestamp is invented. Missing/malformed/timezone-less timestamps remain unknown; a failed or unloaded source is unavailable. Resources absent at setup are omitted (reload the companion if capabilities change).
+These are **vehicle capture times**, not the time Home Assistant last polled the cloud or the last time the battery percentage changed. The official API library does not expose a capture timestamp for parking position, so no position timestamp sensor is created. Each supported resource has an independent timestamp; no combined “everything fresh” timestamp is invented. Missing/malformed/timezone-less timestamps remain unknown; a failed or unloaded source is unavailable. Resources absent at setup are omitted (reload the companion if capabilities change).
 
 ## Authentication and lifecycle
 
