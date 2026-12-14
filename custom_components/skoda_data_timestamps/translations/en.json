@@ -1,0 +1,40 @@
+{
+  "title": "Škoda Data Timestamps",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Link official Škoda integration",
+        "description": "Read capture timestamps from an existing official Škoda integration. No credentials or additional API calls.",
+        "data": {
+          "source_entry_id": "Official Škoda integration"
+        }
+      }
+    },
+    "error": {
+      "invalid_source": "Select an existing official Škoda integration."
+    },
+    "abort": {
+      "no_source": "Configure the official Škoda integration first.",
+      "already_configured": "This Škoda integration is already linked."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "charging_captured_at": {
+        "name": "Battery data captured at"
+      },
+      "odometer_captured_at": {
+        "name": "Odometer data captured at"
+      },
+      "status_captured_at": {
+        "name": "Vehicle status captured at"
+      },
+      "parking_position_captured_at": {
+        "name": "Parking position captured at"
+      },
+      "air_conditioning_captured_at": {
+        "name": "Climate data captured at"
+      }
+    }
+  }
+}

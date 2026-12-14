@@ -1,0 +1,40 @@
+{
+  "title": "\u0160koda Data Timestamps",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Link official \u0160koda integration",
+        "description": "Read capture timestamps from an existing official \u0160koda integration. No credentials or additional API calls.",
+        "data": {
+          "source_entry_id": "Official \u0160koda integration"
+        }
+      }
+    },
+    "error": {
+      "invalid_source": "Select an existing official \u0160koda integration."
+    },
+    "abort": {
+      "no_source": "Configure the official \u0160koda integration first.",
+      "already_configured": "This \u0160koda integration is already linked."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "charging_captured_at": {
+        "name": "Battery data captured at"
+      },
+      "odometer_captured_at": {
+        "name": "Odometer data captured at"
+      },
+      "status_captured_at": {
+        "name": "Vehicle status captured at"
+      },
+      "parking_position_captured_at": {
+        "name": "Parking position captured at"
+      },
+      "air_conditioning_captured_at": {
+        "name": "Climate data captured at"
+      }
+    }
+  }
+}
