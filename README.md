@@ -1,17 +1,19 @@
 # Škoda Data Timestamps
 
-Read-only Home Assistant companion to the **official Škoda integration**. Exposes the actual `carCapturedTimestamp` for battery/charging, odometer, vehicle status and climate, where supplied by the API.
+Read-only Home Assistant companion to the **official Škoda integration**. Exposes **one timestamp sensor per vehicle**: the most recent valid `carCapturedTimestamp` already present in the official integration’s cache.
 
 ## Install
 
 1. Configure the official **Škoda** integration first.
 2. In Marketplace / HACS, add `pierrec18/ha-skoda-data-timestamps` as a custom **Integration** repository and install it.
 3. Restart Home Assistant if requested. Add **Škoda Data Timestamps** under Settings → Devices & services, then select your existing Škoda entry.
-4. Add its timestamp entities to your dashboard. Home Assistant shows timestamp sensors in local time and supports relative age.
+4. Add its single **Last vehicle capture** timestamp sensor to your dashboard. Home Assistant shows timestamp sensors in local time and supports relative age.
 
 ## What the times mean
 
-These are **vehicle capture times**, not the time Home Assistant last polled the cloud or the last time the battery percentage changed. The official API library does not expose a capture timestamp for parking position, so no position timestamp sensor is created. Each supported resource has an independent timestamp; no combined “everything fresh” timestamp is invented. Missing/malformed/timezone-less timestamps remain unknown; a failed or unloaded source is unavailable. Resources absent at setup are omitted (reload the companion if capabilities change).
+This is the **most recent vehicle capture**, not the time Home Assistant last polled the cloud or the last time the battery percentage changed. It is the maximum valid capture timestamp across battery/charging, odometer, vehicle status and climate. It indicates that at least one resource was captured then, **not that all resources were updated simultaneously**. Raw per-resource times are available only in secret-free integration diagnostics, not separate sensor entities.
+
+Missing/malformed/timezone-less timestamps are ignored; if none is valid, the single sensor is unknown. A failed or unloaded source is unavailable. The official API library has no capture timestamp for parking position.
 
 ## Authentication and lifecycle
 

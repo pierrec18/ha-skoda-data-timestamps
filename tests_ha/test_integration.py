@@ -99,11 +99,8 @@ async def test_setup_updates_failure_recovery_unload(hass):
     entry = await make_companion(hass, source)
     coordinator = coordinators[-1]
     states = sensors(hass)
-    assert len(states) == 2
-    assert {s.state for s in states} == {
-        "2026-12-01T09:00:00+00:00",
-        "2026-12-01T08:30:00+00:00",
-    }
+    assert len(states) == 1
+    assert {s.state for s in states} == {"2026-12-01T09:00:00+00:00"}
     ids = {s.entity_id for s in states}
     coordinator.async_set_updated_data(data(vehicle("2026-12-01T11:00:00Z")))
     await hass.async_block_till_done()
@@ -113,7 +110,7 @@ async def test_setup_updates_failure_recovery_unload(hass):
     assert all(s.state == "unavailable" for s in sensors(hass))
     coordinator.async_set_updated_data(data(vehicle(None)))
     await hass.async_block_till_done()
-    assert {s.state for s in sensors(hass)} == {"unknown", "2026-12-01T08:30:00+00:00"}
+    assert {s.state for s in sensors(hass)} == {"2026-12-01T08:30:00+00:00"}
     for state in sensors(hass):
         await hass.data["sensor"].get_entity(state.entity_id).async_update()
     coordinator.async_request_refresh.assert_not_awaited()
@@ -206,3 +203,21 @@ async def test_secret_free_diagnostics(hass):
     }
     assert result["raw_car_captured_timestamps"]["charging"] == STAMP
     assert result["source_last_update_success"] is True
+
+
+async def test_single_timestamp_all_unknown_and_resource_order(hass):
+    source, coordinators, _ = await make_source(hass)
+    await make_companion(hass, source)
+    coordinator = coordinators[-1]
+    current = vehicle(None)
+    current.odometer.car_captured_timestamp = None
+    coordinator.async_set_updated_data(data(current))
+    await hass.async_block_till_done()
+    assert len(sensors(hass)) == 1
+    assert sensors(hass)[0].state == "unknown"
+    current = vehicle("2026-12-01T08:00:00Z")
+    current.status = SimpleNamespace(car_captured_timestamp="2026-12-01T11:00:00+01:00")
+    coordinator.async_set_updated_data(data(current))
+    await hass.async_block_till_done()
+    assert sensors(hass)[0].state == "2026-12-01T10:00:00+00:00"
+    assert len(sensors(hass)) == 1

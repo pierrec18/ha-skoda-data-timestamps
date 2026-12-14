@@ -20,20 +20,8 @@
   },
   "entity": {
     "sensor": {
-      "charging_captured_at": {
-        "name": "Données batterie relevées à"
-      },
-      "odometer_captured_at": {
-        "name": "Kilométrage relevé à"
-      },
-      "status_captured_at": {
-        "name": "État du véhicule relevé à"
-      },
-      "parking_position_captured_at": {
-        "name": "Position relevée à"
-      },
-      "air_conditioning_captured_at": {
-        "name": "Climatisation relevée à"
+      "last_captured_at": {
+        "name": "Dernier relevé voiture"
       }
     }
   }

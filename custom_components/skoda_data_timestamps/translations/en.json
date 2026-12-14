@@ -20,20 +20,8 @@
   },
   "entity": {
     "sensor": {
-      "charging_captured_at": {
-        "name": "Battery data captured at"
-      },
-      "odometer_captured_at": {
-        "name": "Odometer data captured at"
-      },
-      "status_captured_at": {
-        "name": "Vehicle status captured at"
-      },
-      "parking_position_captured_at": {
-        "name": "Parking position captured at"
-      },
-      "air_conditioning_captured_at": {
-        "name": "Climate data captured at"
+      "last_captured_at": {
+        "name": "Last vehicle capture"
       }
     }
   }

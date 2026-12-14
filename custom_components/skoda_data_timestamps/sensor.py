@@ -15,8 +15,8 @@ from homeassistant.util import dt as dt_util
 from . import TimestampConfigEntry
 from .const import DOMAIN
 
-# Each API resource has its own capture time. Never collapse them into a
-# misleading "all data updated" maximum timestamp.
+# A single last vehicle capture: the newest valid resource timestamp.
+# This does not imply that every resource was captured at that time.
 RESOURCES = ("charging", "odometer", "status", "air_conditioning")
 
 
@@ -40,14 +40,8 @@ async def async_setup_entry(
     entry: TimestampConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Expose supported API resources, including unknown capture times."""
-    coordinator = entry.runtime_data.coordinator
-    vehicle = coordinator.data.vehicle_response.vehicle
-    async_add_entities(
-        CaptureTimestampSensor(entry, resource)
-        for resource in RESOURCES
-        if getattr(vehicle, resource, None) is not None
-    )
+    """Expose exactly one last-capture sensor per vehicle."""
+    async_add_entities([CaptureTimestampSensor(entry)])
 
 
 class CaptureTimestampSensor(CoordinatorEntity, SensorEntity):
@@ -58,13 +52,12 @@ class CaptureTimestampSensor(CoordinatorEntity, SensorEntity):
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     _attr_icon = "mdi:clock-check-outline"
 
-    def __init__(self, entry: TimestampConfigEntry, resource: str) -> None:
+    def __init__(self, entry: TimestampConfigEntry) -> None:
         self._entry = entry
-        self._resource = resource
         runtime = entry.runtime_data
         super().__init__(runtime.coordinator)
-        self._attr_unique_id = f"{runtime.source.entry_id}_{resource}_captured_at"
-        self._attr_translation_key = f"{resource}_captured_at"
+        self._attr_unique_id = f"{runtime.source.entry_id}_last_captured_at"
+        self._attr_translation_key = "last_captured_at"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, runtime.source.entry_id)},
             name=f"{runtime.source.title} · Data timestamps",
@@ -90,9 +83,13 @@ class CaptureTimestampSensor(CoordinatorEntity, SensorEntity):
 
     @property
     def native_value(self) -> datetime | None:
-        return captured_at(
-            self.coordinator.data.vehicle_response.vehicle, self._resource
-        )
+        vehicle = self.coordinator.data.vehicle_response.vehicle
+        timestamps = [
+            timestamp
+            for resource in RESOURCES
+            if (timestamp := captured_at(vehicle, resource)) is not None
+        ]
+        return max(timestamps, default=None)
 
     async def async_update(self) -> None:
         """Refresh only the local state; polling is exclusively owned by Škoda."""
